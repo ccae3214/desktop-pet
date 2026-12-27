@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>桌面小寵物</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  #stage { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  #bubble {
+    max-width: 230px; margin-bottom: 6px; padding: 8px 12px; background: rgba(255,255,255,.95);
+    border: 2px solid #f0b27a; border-radius: 14px; color: #5b3a1e; font-size: 14px; line-height: 1.4;
+    text-align: center; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  #bubble.show { opacity: 1; transform: translateY(0); }
+  #pet-wrap { cursor: grab; line-height: 0; }
+  #pet-wrap:active { cursor: grabbing; }
+  #pet { pointer-events: none; -webkit-user-drag: none; transform-origin: 50% 90%; }
+  /* 待機呼吸：輕輕縮放＋上下浮動 */
+  .breathing { animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50% { transform: translateY(-5px) scale(1.02, .98); }
+  }
+  .sleeping { filter: brightness(.75) saturate(.7); }
+  #zzz { position: absolute; right: 34px; bottom: 150px; font-size: 20px; color: #7a8fc7; opacity: 0; pointer-events: none; }
+  #zzz.show { animation: zzz 2.2s ease-in-out infinite; }
+  @keyframes zzz {
+    0% { opacity: 0; transform: translateY(6px) scale(.8); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-22px) scale(1.25); }
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="bubble"></div>
+    <div id="zzz">Z z z</div>
+    <div id="pet-wrap"><img id="pet" class="breathing" alt="小寵物"></div>
+  </div>
+  <script src="dance-mapping.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

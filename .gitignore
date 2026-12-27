@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# 內建圖片由 scripts/prepare-assets.js 還原，不進 repo
+assets/*.png

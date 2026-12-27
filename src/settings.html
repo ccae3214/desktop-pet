@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>桌面小寵物設定</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; margin: 0; padding: 20px; background: #fff8f1; color: #4a3421; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .hint { color: #9a7b5f; font-size: 13px; margin: 0 0 16px; }
+  section { background: #fff; border: 1px solid #f3ddc8; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 14px; margin: 10px 0 4px; }
+  input[type="range"] { width: 100%; }
+  input[type="number"], input[type="text"], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid #e5cdb2; border-radius: 8px; font-size: 14px; background: #fffdf9;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  button {
+    border: 0; border-radius: 9px; padding: 8px 14px; font-size: 14px; cursor: pointer;
+    background: #f59e4c; color: #fff; margin: 4px 4px 4px 0;
+  }
+  button.secondary { background: #f3e2d0; color: #7a4d21; }
+  button.danger { background: #e56b6b; }
+  button:hover { filter: brightness(1.06); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 160px; }
+  #preview { width: 110px; height: 110px; object-fit: contain; background: repeating-conic-gradient(#f7ead9 0 25%, #fff 0 50%) 0 0/20px 20px; border-radius: 12px; }
+  .action-card { border: 1px solid #f3ddc8; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fffdf9; }
+  .step-row { display: grid; grid-template-columns: 130px 1fr 90px 90px 90px 36px; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .step-head { font-size: 12px; color: #9a7b5f; }
+  .saved { color: #3d9970; font-size: 13px; margin-left: 8px; }
+  #drop-zone {
+    border: 2px dashed #f0b27a; border-radius: 14px; padding: 22px; text-align: center;
+    color: #9a7b5f; background: #fffdf9; cursor: pointer; margin-bottom: 12px;
+  }
+  #drop-zone.drag-over { background: #ffeeda; border-color: #f59e4c; color: #7a4d21; }
+  .gen-previews { display: flex; gap: 14px; flex-wrap: wrap; }
+  .gen-previews figure { margin: 0; text-align: center; }
+  .gen-previews figcaption { font-size: 12px; color: #9a7b5f; margin-top: 4px; }
+  .gen-previews img {
+    width: 150px; height: 150px; object-fit: contain; border-radius: 12px;
+    background: repeating-conic-gradient(#f7ead9 0 25%, #fff 0 50%) 0 0/20px 20px;
+  }
+  .check-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+  .check-row label { margin: 0; }
+</style>
+</head>
+<body>
+  <h1>🐾 桌面小寵物設定</h1>
+  <p class="hint">所有設定會自動儲存，關掉視窗也還在。右鍵點寵物可以快速觸發動作。</p>
+
+  <section>
+    <h2>✨ 給任何圖，生成你的寵物</h2>
+    <p class="hint">選一張圖（png / jpg / webp / gif / bmp）或直接把圖拖進來，App 會在本機自動去背、裁切、置中，生成一隻桌面寵物。圖片不會上傳到任何伺服器。也可以把圖片直接拖到桌面上的寵物身上。</p>
+    <div id="drop-zone">📷 把圖片拖到這裡，或點我選擇圖片</div>
+    <input id="gen-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+    <div class="gen-previews">
+      <figure><img id="gen-original" alt="原圖預覽"><figcaption>原圖</figcaption></figure>
+      <figure><img id="gen-result" alt="生成結果預覽"><figcaption>生成結果（棋盤格＝透明）</figcaption></figure>
+      <figure><img id="preview" alt="目前寵物圖"><figcaption>目前寵物</figcaption></figure>
+    </div>
+    <label>去背容差：<span id="gen-tolerance-value">40</span>（背景去不乾淨就調大，主體被吃掉就調小）</label>
+    <input id="gen-tolerance" type="range" min="0" max="150" step="2" value="40">
+    <div class="check-row">
+      <label><input id="gen-remove-bg" type="checkbox" checked> 自動去背</label>
+      <label><input id="gen-outline" type="checkbox" checked> 白色描邊</label>
+      <label><input id="gen-shadow" type="checkbox" checked> 陰影</label>
+    </div>
+    <p class="hint" id="gen-note">GIF 生成時會取第一幀變成靜態寵物；想保留 GIF 動畫，選好圖後按「用原圖當寵物」。</p>
+    <button id="gen-apply" disabled>🐾 套用為寵物</button>
+    <button id="gen-apply-original" class="secondary" disabled>用原圖當寵物（不去背）</button>
+    <button id="reset-image" class="secondary">還原預設寵物</button>
+    <span id="gen-saved" class="saved"></span>
+  </section>
+
+  <section>
+    <h2>💃 舞蹈影片跟跳</h2>
+    <p class="hint">匯入一段舞蹈影片（mp4 / webm），寵物會用姿勢偵測跟著舞者的身體律動一起跳：左右移動、彈跳、歪身、蹲下伸展。單張圖片是整體律動跟跳，不是骨骼逐關節還原；舞者全身入鏡、背景單純效果最好。首次使用會從 Google 官方下載姿勢模型（約 5MB）並快取，之後可離線使用。</p>
+    <div class="row">
+      <div>
+        <video id="dance-video" controls loop playsinline style="width:100%;max-width:360px;border-radius:12px;background:#000"></video>
+        <p class="hint" id="dance-status">尚未匯入影片</p>
+      </div>
+      <div>
+        <button id="dance-choose">匯入舞蹈影片…</button>
+        <input id="dance-file" type="file" accept="video/mp4,video/webm" hidden>
+        <label>跟跳強度：<span id="dance-intensity-value">100</span>%</label>
+        <input id="dance-intensity" type="range" min="30" max="200" step="10" value="100">
+        <label>播放速度：<span id="dance-speed-value">1.0</span>x</label>
+        <input id="dance-speed" type="range" min="50" max="150" step="10" value="100">
+        <div class="check-row">
+          <label><input id="dance-loop" type="checkbox" checked> 循環播放</label>
+        </div>
+        <button id="dance-start" disabled>▶ 開始跟跳</button>
+        <button id="dance-stop" class="secondary" disabled>停止</button>
+      </div>
+    </div>
+    <h2 style="margin-top:14px">錄製動作時間軸</h2>
+    <p class="hint">跟跳時按「開始錄製」，會把動作時間軸存下來，之後不用影片也能從寵物右鍵選單「💃 錄製舞蹈」重播。</p>
+    <div class="row">
+      <div><input id="dance-record-name" type="text" placeholder="舞蹈名稱（例如：晚安舞）"></div>
+      <div>
+        <button id="dance-record" class="secondary" disabled>● 開始錄製</button>
+        <button id="dance-record-save" disabled>儲存錄製</button>
+      </div>
+    </div>
+    <div id="dance-list"></div>
+  </section>
+
+  <section>
+    <h2>外觀與行為</h2>
+    <label>寵物大小：<span id="size-value"></span> px</label>
+    <input id="size" type="range" min="80" max="240" step="5">
+    <label>透明度：<span id="opacity-value"></span>%</label>
+    <input id="opacity" type="range" min="30" max="100" step="5">
+    <div class="row">
+      <div>
+        <label><input id="auto-walk" type="checkbox"> 自動走動</label>
+      </div>
+      <div>
+        <label>走動頻率（每幾秒考慮走一次）</label>
+        <input id="walk-interval" type="number" min="5" max="300">
+      </div>
+    </div>
+    <label>點擊台詞（一行一句，點擊寵物時隨機說）</label>
+    <textarea id="phrases"></textarea>
+    <button id="save-basic">儲存設定</button><span id="saved" class="saved"></span>
+  </section>
+
+  <section>
+    <h2>內建動作預覽</h2>
+    <button data-builtin="jump" class="secondary">跳躍</button>
+    <button data-builtin="spin" class="secondary">旋轉</button>
+    <button data-builtin="dance" class="secondary">跳舞</button>
+    <button data-builtin="whiplash" class="secondary">💃 Whiplash</button>
+    <button data-builtin="walk" class="secondary">走一走</button>
+    <button data-builtin="sleep" class="secondary">睡覺 / 起床</button>
+  </section>
+
+  <section>
+    <h2>自訂動作編輯器</h2>
+    <p class="hint">每個動作是步驟序列，依序播放。步驟參數：說話用「文字＋毫秒」、等待用「毫秒」、跳躍用「次數＋幅度(px)」、旋轉用「次數」、放大縮小用「幅度(%，100=原大小)＋毫秒」、左右/上下移動用「幅度(px，正右負左／正下負上)＋毫秒」。</p>
+    <div id="actions"></div>
+    <button id="add-action">＋ 新增自訂動作</button>
+    <button id="save-actions">儲存自訂動作</button><span id="saved-actions" class="saved"></span>
+  </section>
+
+  <script src="pet-generator.js"></script>
+  <script src="dance-mapping.js"></script>
+  <script src="settings.js"></script>
+  <script type="module" src="dance.js"></script>
+</body>
+</html>

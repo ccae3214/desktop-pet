@@ -1,0 +1,54 @@
+{
+  "author": "",
+  "build": {
+    "appId": "com.desktop-pet.app",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "scripts/prepare-assets.js",
+      "package.json",
+      "!node_modules/@mediapipe/**"
+    ],
+    "portable": {
+      "artifactName": "桌面小寵物-${version}.exe"
+    },
+    "productName": "桌面小寵物",
+    "win": {
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false,
+      "target": "portable"
+    },
+    "extraResources": [
+      {
+        "from": "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_module_internal.js",
+        "to": "mediapipe-wasm/vision_wasm_module_internal.js"
+      },
+      {
+        "from": "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+        "to": "mediapipe-wasm/vision_wasm_module_internal.wasm"
+      }
+    ]
+  },
+  "description": "給任何圖生成 Windows 桌面小寵物：自動去背、可自訂寵物動作",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "desktop-pet",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.js",
+    "prestart": "node scripts/prepare-assets.js",
+    "start": "electron .",
+    "predist": "node scripts/prepare-assets.js",
+    "dist": "electron-builder --win portable",
+    "prepack": "node scripts/prepare-assets.js",
+    "pack": "electron-builder --win portable --dir",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "version": "1.2.0",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0"
+  }
+}
